@@ -1,0 +1,5 @@
+let ctx, osc, gain, muted = false, cur = '';
+export function wake() { try { ctx ??= new (window.AudioContext || window.webkitAudioContext)(); ctx.resume?.(); if (!osc) { osc = ctx.createOscillator(); osc.type = 'square'; gain = ctx.createGain(); gain.gain.value = 0; osc.connect(gain).connect(ctx.destination); osc.start(); } } catch { ctx = null; } }
+export function play(s) { if (!ctx || !osc) return; const on = s && !muted, k = on ? Math.round(s.f) + '|' + s.v.toFixed(1) : ''; if (k === cur) return; cur = k; const t = ctx.currentTime; if (on) osc.frequency.setTargetAtTime(Math.max(20, Math.min(12000, s.f)), t, .002); gain.gain.setTargetAtTime(on ? .045 * s.v : 0, t, .004); }
+export function click() { if (!ctx || muted) return; const n = ctx.createBufferSource(), b = ctx.createBuffer(1, 900, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < 900; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / 90); n.buffer = b; const g = ctx.createGain(); g.gain.value = .3; n.connect(g).connect(ctx.destination); n.start(); }
+export const mute = m => { muted = m; if (m) play(null); };

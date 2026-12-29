@@ -1,0 +1,7 @@
+export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('pin13.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('pin13.' + k, JSON.stringify(v)); } catch { /* private mode */ } } };
+const COL = ['#17181b', '#7a4a21', '#c8342a', '#e07a2f', '#e8c52e', '#3f9e5a', '#2f6fd0', '#8b5fc4', '#8b8d8f', '#f4f4f0'];
+// A lesson number drawn as a real resistor: 13 is brown, orange, black = 13 ohms.
+export function bands(n) { const d = n < 10 ? [COL[n], COL[0], '#d8b45a'] : [COL[n / 10 | 0], COL[n % 10], COL[0]]; return `<svg class="res" viewBox="0 0 70 24" role="img" aria-label="Lesson ${n}"><path d="M0 12H70" stroke="#c9ccd0" stroke-width="2"/><rect x="9" y="3" width="52" height="18" rx="7" fill="#d9c39a"/>${d.map((c, i) => `<rect x="${17 + i * 9}" y="3" width="5" height="18" fill="${c}"/>`).join('')}<rect x="49" y="3" width="4" height="18" fill="#d8b45a"/></svg>`; }
+export async function copy(t) { try { await navigator.clipboard.writeText(t); return true; } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; } }
